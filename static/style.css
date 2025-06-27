@@ -1,0 +1,28 @@
+/* Reset some default styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body{
+    background-color: black;
+    height: 100vh;width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+#form{
+    background: navajowhite;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 300px;
+
+}
