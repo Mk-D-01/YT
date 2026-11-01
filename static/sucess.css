@@ -14,3 +14,14 @@ body{
     color: bisque;
 }
 
+
+
+#results { max-width: 700px; padding: 16px; }
+#results ul { list-style: none; margin: 20px 0; }
+#results li { margin-bottom: 10px; }
+#results li small { display: block; opacity: 0.8; }
+#results .ok b { color: lightgreen; }
+#results .fail b { color: salmon; }
+#results a { color: navajowhite; }
+#results progress { width: 100%; height: 18px; margin: 12px 0 4px; }
+#results #title { margin-top: 8px; }

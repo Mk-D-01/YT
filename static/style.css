@@ -26,3 +26,10 @@ body{
     width: 300px;
 
 }
+
+#form h2 { text-align: center; }
+#form textarea, #form select { width: 100%; padding: 6px; font-family: inherit; }
+#form .row { display: flex; gap: 20px; }
+#form .error { color: darkred; }
+#form .hint { font-size: 0.9em; }
+#form { width: 420px; max-width: calc(100vw - 32px); }

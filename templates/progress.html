@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="/static/sucess.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Downloading</title>
+</head>
+<body>
+    <div id="results">
+        <h1>Downloading...</h1>
+        <p id="url-count"></p>
+        <p id="title"></p>
+        <progress id="bar" max="100" value="0"></progress>
+        <small id="stage"></small>
+    </div>
+
+    <script>
+        const statusUrl = "/status/{{ job_id }}";
+
+        async function poll() {
+            const job = await (await fetch(statusUrl)).json();
+            if (job.done) {
+                location.reload();  // server now renders the results page
+                return;
+            }
+            document.getElementById("url-count").textContent =
+                `URL ${job.current_url} of ${job.total_urls}` + (job.item ? ` - playlist item ${job.item}` : "");
+            document.getElementById("title").textContent = job.title;
+            document.getElementById("bar").value = job.percent;
+            document.getElementById("stage").textContent = `${job.stage} ${job.percent}%`;
+            setTimeout(poll, 1000);
+        }
+        poll();
+    </script>
+</body>
+</html>

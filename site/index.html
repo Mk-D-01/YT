@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT Downloader</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: black;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            font-family: system-ui, sans-serif;
+        }
+
+        #form {
+            background: navajowhite;
+            padding: 30px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 520px;
+            max-width: 100%;
+        }
+
+        #form h2 { text-align: center; }
+        #form textarea, #form select, #form pre { width: 100%; padding: 6px; font-family: inherit; }
+        #form .row { display: flex; gap: 20px; flex-wrap: wrap; }
+        #form .note { font-size: 0.85em; }
+        #form pre {
+            font-family: Consolas, monospace;
+            font-size: 0.85em;
+            background: #222;
+            color: bisque;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        #form button { padding: 6px 12px; cursor: pointer; }
+        #links { font-size: 0.85em; list-style: none; max-height: 120px; overflow: auto; }
+    </style>
+</head>
+<body>
+
+    <div id="form">
+        <h2>YT Downloader</h2>
+
+        <p class="note">
+            This page runs entirely in your browser, so it can't download from YouTube itself.
+            It finds the links and builds the command for <code>yt.py</code>.
+            Run that command in the project folder, or just copy the links and double-click
+            <code>yt-clipboard.bat</code>.
+        </p>
+
+        <label for="urls">Paste links or any text containing them (videos or playlists)</label>
+        <textarea id="urls" rows="6" placeholder="https://www.youtube.com/watch?v=..."></textarea>
+        <button id="paste" type="button">Paste from clipboard</button>
+
+        <p id="count">0 YouTube links found</p>
+        <ul id="links"></ul>
+
+        <div class="row">
+            <label><input type="radio" name="mode" value="video" checked> Video</label>
+            <label><input type="radio" name="mode" value="audio"> Audio only</label>
+        </div>
+
+        <label for="quality">Video quality</label>
+        <select id="quality">
+            <option value="best">best</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+            <option value="360">360p</option>
+        </select>
+
+        <label for="audio_format">Audio format</label>
+        <select id="audio_format">
+            <option value="mp3">mp3</option>
+            <option value="m4a">m4a</option>
+        </select>
+
+        <label><input type="checkbox" id="playlist"> Download whole playlist</label>
+
+        <label>Command</label>
+        <pre id="command"></pre>
+        <div class="row">
+            <button id="copy" type="button">Copy command</button>
+            <button id="save" type="button">Save as urls.txt</button>
+        </div>
+        <p class="note" id="status"></p>
+    </div>
+
+    <script>
+        // Same rules as find_links() in yt.py.
+        const YT_LINK = /https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be)\/[^\s"'<>]+/g;
+
+        const $ = id => document.getElementById(id);
+
+        function findLinks(text) {
+            const links = (text.match(YT_LINK) || []).map(l => l.replace(/[.,;:!?)\]}]+$/, ""));
+            return [...new Set(links)];
+        }
+
+        function options() {
+            const audio = document.querySelector("input[name=mode]:checked").value === "audio";
+            let args = audio ? `-a --audio-format ${$("audio_format").value}` : `-q ${$("quality").value}`;
+            if ($("playlist").checked) args += " -p";
+            return args;
+        }
+
+        function update() {
+            const links = findLinks($("urls").value);
+            $("count").textContent = `${links.length} YouTube link${links.length === 1 ? "" : "s"} found`;
+            $("links").replaceChildren(...links.map(l => {
+                const li = document.createElement("li");
+                li.textContent = l;
+                return li;
+            }));
+            // Quote every URL: playlist links contain "&", which cmd treats as a command separator.
+            $("command").textContent = links.length
+                ? `python yt.py ${links.map(l => `"${l}"`).join(" ")} ${options()}`
+                : "Add a link to see the command";
+            $("quality").disabled = document.querySelector("input[name=mode]:checked").value === "audio";
+            $("audio_format").disabled = !$("quality").disabled;
+            return links;
+        }
+
+        $("paste").addEventListener("click", async () => {
+            try {
+                $("urls").value = await navigator.clipboard.readText();
+                update();
+            } catch {
+                $("status").textContent = "Browser blocked clipboard access - paste with Ctrl+V instead.";
+            }
+        });
+
+        $("copy").addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText($("command").textContent);
+                $("status").textContent = "Command copied. Run it in the project folder.";
+            } catch {
+                $("status").textContent = "Couldn't copy - select the command and press Ctrl+C.";
+            }
+        });
+
+        $("save").addEventListener("click", () => {
+            const links = update();
+            if (!links.length) return;
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([links.join("\n") + "\n"], { type: "text/plain" }));
+            a.download = "urls.txt";
+            a.click();
+            URL.revokeObjectURL(a.href);
+            $("status").textContent = `Saved. Move urls.txt to the project folder and run: python yt.py -f urls.txt ${options()}`;
+        });
+
+        document.querySelectorAll("textarea, input, select")
+            .forEach(el => el.addEventListener("input", update));
+        update();
+    </script>
+</body>
+</html>

@@ -4,9 +4,21 @@
     <link rel="stylesheet" href="/static/sucess.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Results</title>
 </head>
 <body>
-    <h1>{{result}} : {{name}}</h1>
+    <div id="results">
+        <h1>Results</h1>
+        <ul>
+            {% for r in results %}
+            <li class="{{ 'ok' if r.ok else 'fail' }}">
+                <b>{{ 'SUCCESS' if r.ok else 'ERROR' }}</b> : {{ r.title }}
+                <small>{{ r.detail }}</small>
+            </li>
+            {% endfor %}
+        </ul>
+        <p>Saved to: {{ folder }}</p>
+        <a href="/">Download more</a>
+    </div>
 </body>
 </html>

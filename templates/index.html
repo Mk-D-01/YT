@@ -4,16 +4,48 @@
     <link rel="stylesheet" href="/static/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>YT Downloader</title>
 </head>
 <body>
-    
-    <form method="POST" id = 'form' >
 
-        <input type="text" name="URL" id="  ">
-        <input type="submit" name="Submit" id="">
+    <form method="POST" id="form">
+        <h2>YT Downloader</h2>
 
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
+        <label for="urls">URLs (one per line, videos or playlists)</label>
+        <textarea name="urls" id="urls" rows="6" placeholder="https://www.youtube.com/watch?v=..."></textarea>
+
+        <div class="row">
+            <label><input type="radio" name="mode" value="video" checked> Video</label>
+            <label><input type="radio" name="mode" value="audio"> Audio only</label>
+        </div>
+
+        <label for="quality">Video quality</label>
+        <select name="quality" id="quality">
+            {% for q in qualities %}
+            <option value="{{ q }}">{{ q if q == "best" else q ~ "p" }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="audio_format">Audio format</label>
+        <select name="audio_format" id="audio_format">
+            {% for f in audio_formats %}
+            <option value="{{ f }}">{{ f }}</option>
+            {% endfor %}
+        </select>
+
+        <label><input type="checkbox" name="playlist"> Download whole playlist</label>
+
+        <input type="submit" value="Download" id="submit">
+        <p class="hint" id="hint" hidden>Downloading... large playlists can take a while.</p>
     </form>
+
+    <script>
+        document.getElementById("form").addEventListener("submit", () => {
+            document.getElementById("submit").disabled = true;
+            document.getElementById("hint").hidden = false;
+        });
+    </script>
 </body>
 </html>
